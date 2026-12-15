@@ -587,7 +587,7 @@ def main():
     today_s = today.isoformat()
     keep_s = (today - timedelta(days=14)).isoformat()  # finished games keep the weather they had
     weather = {k: v for k, v in old.get("W", {}).items() if k[:10] >= keep_s}
-    if sched_ran or older("wxAt", 2.9) or old.get("wxv") != 2:
+    if sched_ran or older("wxAt", 2.9) or old.get("wxv") != 3:
         try:
             wx = fetch_weather(names, today)
             if wx:  # an empty answer (ESPN down, or no games yet) keeps the last forecast
@@ -618,7 +618,7 @@ def main():
         ERRORS.append("golf: " + repr(e)[:80])
         golf = old.get("golf", [])
 
-    data = dict(updated=stamp(), schedAt=sched_at, schedLg=["nba2", "tbd", "nba4"], sched=sched, finals=finals, spreads=spreads, W=weather, wxAt=wx_at, wxv=2, R=R, races=races, golf=golf,
+    data = dict(updated=stamp(), schedAt=sched_at, schedLg=["nba2", "tbd", "nba4"], sched=sched, finals=finals, spreads=spreads, W=weather, wxAt=wx_at, wxv=3, R=R, races=races, golf=golf,
                 stats=dict(events=len(evs), matched=len(matched), finals=len(finals), spreads=len(spreads), sched=len(sched),
                            races=len(races), golf=len(golf), poll=poll), errors=ERRORS[:12])
     json.dump(names, open(npath, "w"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
