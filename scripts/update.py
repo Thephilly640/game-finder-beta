@@ -113,9 +113,10 @@ def network(comp, lg="", teams=None):
 def fetch_weather(names, today):
     """ESPN's forecast for NFL and college games in the next 9 days: {(date, teams): [temp F, text, condition id]} (dome games: [None, "Indoors", 0])."""
     out = {}
-    rng = f"{today:%Y%m%d}-{today + timedelta(days=9):%Y%m%d}"
-    for lg, slug, extra in (("nfl", "nfl", ""), ("ncaa", "college-football", "&groups=80")):
-        sb = get(SITE + f"{slug}/scoreboard?dates={rng}&limit=500{extra}") or {}
+    jobs = [(lg, slug, extra, today + timedelta(days=i)) for lg, slug, extra in (("nfl", "nfl", ""), ("ncaa", "college-football", "&groups=80")) for i in range(10)]
+    # ESPN's scoreboard takes one date at a time (a date range gets HTTP 400)
+    boards = pmap(lambda j: get(SITE + f"{j[1]}/scoreboard?dates={j[3]:%Y%m%d}&limit=500{j[2]}") or {}, jobs)
+    for (lg, slug, extra, day), sb in zip(jobs, boards):
         for ev in sb.get("events", []):
             try:
                 c = ev["competitions"][0]
