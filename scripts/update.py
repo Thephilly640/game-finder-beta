@@ -586,14 +586,15 @@ def main():
     wx_at = old.get("wxAt", "")
     today_s = today.isoformat()
     weather = {k: v for k, v in old.get("W", {}).items() if k[:10] >= today_s}
-    if sched_ran or older("wxAt", 2.9):
+    if sched_ran or older("wxAt", 2.9) or old.get("wxv") != 2:
         try:
             wx = fetch_weather(names, today)
-            weather = {}
-            for key, g in games.items():
-                if g[2] in ("nfl", "ncaa") and key in wx and key[0] >= today_s:
-                    weather[g[0] + "|" + g[3]] = wx[key]
-            wx_at = now.isoformat()
+            if wx:  # an empty answer (ESPN down, or no games yet) keeps the last forecast
+                weather = {}
+                for key, g in games.items():
+                    if g[2] in ("nfl", "ncaa") and key in wx and key[0] >= today_s:
+                        weather[g[0] + "|" + g[3]] = wx[key]
+                wx_at = now.isoformat()
         except Exception as e:  # weather must never break the rest of the update
             ERRORS.append("weather: " + repr(e)[:80])
     ranks, poll = ap_ranks(names)
@@ -617,7 +618,7 @@ def main():
         ERRORS.append("golf: " + repr(e)[:80])
         golf = old.get("golf", [])
 
-    data = dict(updated=stamp(), schedAt=sched_at, schedLg=["nba2", "tbd", "nba4"], sched=sched, finals=finals, spreads=spreads, W=weather, wxAt=wx_at, R=R, races=races, golf=golf,
+    data = dict(updated=stamp(), schedAt=sched_at, schedLg=["nba2", "tbd", "nba4"], sched=sched, finals=finals, spreads=spreads, W=weather, wxAt=wx_at, wxv=2, R=R, races=races, golf=golf,
                 stats=dict(events=len(evs), matched=len(matched), finals=len(finals), spreads=len(spreads), sched=len(sched),
                            races=len(races), golf=len(golf), poll=poll), errors=ERRORS[:12])
     json.dump(names, open(npath, "w"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
