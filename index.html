@@ -716,7 +716,7 @@ function applyRaces(rows){
   });
 }
 let liveStamp="";
-const gkey=g=>dayKey(g.start)+"|"+[...g.teams].sort().join("/");
+function gkey(g){return dayKey(g.start)+"|"+[...g.teams].sort().join("/")}
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const etOff=d=>d>="2026-11-01"&&d<"2027-03-14"?"-05:00":"-04:00";
 function applyGolf(rows){
