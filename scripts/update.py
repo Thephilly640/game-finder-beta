@@ -357,10 +357,10 @@ def f1_gap(c):
         return dv if dv.startswith("+") else "+" + dv
     return ""
 
-def racing_results(names, known):
+def racing_results(names, known, back=14):
     """Winner + top 10 for races that have finished and are not already in the app."""
     today = datetime.now(ET).date()
-    rng = f"{today - timedelta(days=14):%Y%m%d}-{today:%Y%m%d}"
+    rng = f"{today - timedelta(days=back):%Y%m%d}-{today:%Y%m%d}"
     res = []
     for slug, lg, sub in (("nascar-premier", "nascar", "cup"), ("nascar-secondary", "nascar", "oreilly"),
                           ("nascar-truck", "nascar", "truck"), ("f1", "f1", "")):
@@ -644,8 +644,8 @@ def main():
     redo_from = (today - timedelta(days=14)).strftime("%Y-%m-%d")
     races = [r for r in races if not (r[0] >= redo_from and r[5] and len(r[5][0]) < 3)]  # recent races saved before gaps existed: fetch again
     known = set(static_races) | {(r[1], r[2], r[0]) for r in races}
-    races += racing_results(names, known)
-    races = [r for r in races if r[0] >= cutoff]
+    races += racing_results(names, known, 14 if "races" in old.get("schedLg", []) else 90)  # once: look back 90 days for missed races
+    races = [r for r in races if r[0] >= (today - timedelta(days=200)).isoformat()]  # keep the season of race results
 
     cutoff_g = (today - timedelta(days=21)).isoformat()
     try:
@@ -654,7 +654,7 @@ def main():
         ERRORS.append("golf: " + repr(e)[:80])
         golf = old.get("golf", [])
 
-    data = dict(updated=stamp(), schedAt=sched_at, schedLg=["nba2", "tbd", "nba4", "cfp", "keep"], sched=sched, finals=finals, spreads=spreads, W=weather, wxAt=wx_at, wxv=3, R=R, races=races, golf=golf,
+    data = dict(updated=stamp(), schedAt=sched_at, schedLg=["nba2", "tbd", "nba4", "cfp", "keep", "races"], sched=sched, finals=finals, spreads=spreads, W=weather, wxAt=wx_at, wxv=3, R=R, races=races, golf=golf,
                 stats=dict(events=len(evs), matched=len(matched), finals=len(finals), spreads=len(spreads), sched=len(sched),
                            races=len(races), golf=len(golf), poll=poll), errors=ERRORS[:12])
     json.dump(names, open(npath, "w"), ensure_ascii=False, sort_keys=True, separators=(",", ":"))

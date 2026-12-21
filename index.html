@@ -40,7 +40,7 @@ body.calv header{position:static}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-conic-gradient(var(--fg) 0 25%,var(--bg) 0 50%) 0 0/16px 16px;opacity:.85}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:34px;height:34px;flex:none}
-h1{font-style:italic;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;font-size:1.35rem}
+h1{font-style:italic;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;font-size:1.1rem}
 .count{white-space:nowrap}
 .v2b{font-size:.55em;vertical-align:.35em;background:var(--accent);color:var(--onaccent);border-radius:6px;padding:1px 6px;letter-spacing:.06em;font-style:normal}
 .xp{margin-top:8px;font:700 .82rem var(--body);border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -503,7 +503,7 @@ function render(){
     if(g.lg==="golf"&&filter==="golf"&&g.sub!==gsub)return;
     if(words.length&&!words.every(w=>g.hay.includes(w)))return;
     if(g.fin||g.end<now){
-      if(!g.fin&&two(g.lg)&&g.end.getTime()<now.getTime()-2*DAY)return; // old game that never got a score
+      if(!g.fin&&!g.golf&&g.end.getTime()<now.getTime()-2*DAY)return; // old game or race with no result (finished ones have their own result card)
       if(g.start.getTime()<oldCut){olderN++;return}
       pastN++;if(showPast)fin.push(g);return}
     if((g.lg==="nfl"||g.lg==="ncaa")&&g.start.getTime()>horizon)return;
