@@ -40,7 +40,7 @@ body.calv header{position:static}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-conic-gradient(var(--fg) 0 25%,var(--bg) 0 50%) 0 0/16px 16px;opacity:.85}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:34px;height:34px;flex:none}
-h1{font-style:italic;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;font-size:1.1rem}
+h1{font-style:italic;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .count{white-space:nowrap}
 .v2b{font-size:.55em;vertical-align:.35em;background:var(--accent);color:var(--onaccent);border-radius:6px;padding:1px 6px;letter-spacing:.06em;font-style:normal}
 .xp{margin-top:8px;font:700 .82rem var(--body);border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -68,6 +68,7 @@ h1{font-style:italic;text-transform:uppercase;letter-spacing:.03em;white-space:n
 
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{font-family:var(--display);font-size:1.9rem;line-height:1;margin:0;letter-spacing:.01em}
+.brand h1{font-size:min(1.4rem,5.5vw)}
 .count{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .upd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:.8rem;color:var(--muted)}
 .refresh{flex:none;font:700 .85rem var(--body);border:1.5px solid var(--accent);color:var(--accent);background:var(--card);border-radius:999px;padding:7px 12px;cursor:pointer}
@@ -706,7 +707,7 @@ function applySched(rows){
   });
 }
 function applyRaces(rows){
-  const have=new Set(games.filter(g=>g.race).map(g=>g.lg+"|"+(g.sub||"")+"|"+dayKey(g.start)));
+  const have=new Set(games.filter(g=>g.race).map(g=>g.lg+"|"+(g.lg==="nascar"?g.sub||"cup":"")+"|"+dayKey(g.start)));
   (rows||[]).forEach(([d,lg,sub,ev,venue,top])=>{
     const start=new Date(d+"T12:00:00-04:00"),k=lg+"|"+(lg==="nascar"?sub:"")+"|"+dayKey(start);
     if(have.has(k))return;
